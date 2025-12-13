@@ -1,74 +1,137 @@
+/**
+ * 主题系统文件
+ * 
+ * 该文件定义了应用程序的主题系统，包括：
+ * - 主题相关的类型定义
+ * - 调色板生成函数
+ * - 内置主题配置
+ * - 自定义主题应用功能
+ */
+
 import tinycolor from 'tinycolor2';
 import { stubTranslation as _ } from '../utils/misc';
 import { getContrastHex, getContrastOklch, hexToOklch } from '../utils/color';
 
+// ==================== 主题类型定义 ====================
+
+/**
+ * 基础颜色类型
+ * 定义了生成完整调色板所需的三种基础颜色
+ */
 export type BaseColor = {
+  /** 背景颜色 */
   bg: string;
+  /** 前景文字颜色 */
   fg: string;
+  /** 主要强调色 */
   primary: string;
 };
 
+/** 主题模式：自动、亮色或暗色 */
 export type ThemeMode = 'auto' | 'light' | 'dark';
 
+/**
+ * 调色板类型
+ * 定义了完整的UI颜色体系
+ */
 export type Palette = {
+  /** 主背景色 */
   'base-100': string;
+  /** 次级背景色（稍深） */
   'base-200': string;
+  /** 三级背景色（更深） */
   'base-300': string;
+  /** 主要文字颜色 */
   'base-content': string;
+  /** 中性背景色 */
   neutral: string;
+  /** 中性文字颜色 */
   'neutral-content': string;
+  /** 主要强调色 */
   primary: string;
+  /** 次要强调色 */
   secondary: string;
+  /** 强调色 */
   accent: string;
 };
 
+/**
+ * 主题类型
+ * 定义了完整的主题配置
+ */
 export type Theme = {
+  /** 主题唯一标识 */
   name: string;
+  /** 主题显示名称 */
   label: string;
+  /** 颜色配置，包含亮色和暗色模式 */
   colors: {
     light: Palette;
     dark: Palette;
   };
+  /** 是否可自定义，可选 */
   isCustomizale?: boolean;
 };
 
+/**
+ * 自定义主题类型
+ * 用户创建的主题只包含基础颜色，系统会自动生成完整调色板
+ */
 export type CustomTheme = {
+  /** 主题唯一标识 */
   name: string;
+  /** 主题显示名称 */
   label: string;
+  /** 基础颜色配置 */
   colors: {
     light: BaseColor;
     dark: BaseColor;
   };
 };
 
+// ==================== 调色板生成函数 ====================
+
+/**
+ * 生成亮色主题调色板
+ * @param baseColor 基础颜色配置
+ * @returns 完整的亮色调色板
+ */
 export const generateLightPalette = ({ bg, fg, primary }: BaseColor) => {
   return {
-    'base-100': bg, // Main background
-    'base-200': tinycolor(bg).darken(5).toHexString(), // Slightly darker
-    'base-300': tinycolor(bg).darken(12).toHexString(), // More darker
-    'base-content': fg, // Main text color
-    neutral: tinycolor(bg).darken(15).desaturate(20).toHexString(), // Muted neutral
-    'neutral-content': tinycolor(fg).lighten(20).desaturate(20).toHexString(), // Slightly lighter text
-    primary: primary,
-    secondary: tinycolor(primary).lighten(20).toHexString(), // Lighter secondary
-    accent: tinycolor(primary).analogous()[1]!.toHexString(), // Analogous accent
+    'base-100': bg, // 主背景色
+    'base-200': tinycolor(bg).darken(5).toHexString(), // 稍深的背景色
+    'base-300': tinycolor(bg).darken(12).toHexString(), // 更深的背景色
+    'base-content': fg, // 主要文字颜色
+    neutral: tinycolor(bg).darken(15).desaturate(20).toHexString(), // 柔和的中性背景色
+    'neutral-content': tinycolor(fg).lighten(20).desaturate(20).toHexString(), // 稍亮的文字颜色
+    primary: primary, // 主要强调色
+    secondary: tinycolor(primary).lighten(20).toHexString(), // 较亮的次要强调色
+    accent: tinycolor(primary).analogous()[1]!.toHexString(), // 类似色强调色
   } as Palette;
 };
 
+/**
+ * 生成暗色主题调色板
+ * @param baseColor 基础颜色配置
+ * @returns 完整的暗色调色板
+ */
 export const generateDarkPalette = ({ bg, fg, primary }: BaseColor) => {
   return {
-    'base-100': bg, // Main background
-    'base-200': tinycolor(bg).lighten(5).toHexString(), // Slightly lighter
-    'base-300': tinycolor(bg).lighten(12).toHexString(), // More lighter
-    'base-content': fg, // Main text color
-    neutral: tinycolor(bg).lighten(15).desaturate(20).toHexString(), // Muted neutral
-    'neutral-content': tinycolor(fg).darken(20).desaturate(20).toHexString(), // Darkened text
-    primary: primary,
-    secondary: tinycolor(primary).darken(20).toHexString(), // Darker secondary
-    accent: tinycolor(primary).triad()[1]!.toHexString(), // Triad accent
+    'base-100': bg, // 主背景色
+    'base-200': tinycolor(bg).lighten(5).toHexString(), // 稍浅的背景色
+    'base-300': tinycolor(bg).lighten(12).toHexString(), // 更浅的背景色
+    'base-content': fg, // 主要文字颜色
+    neutral: tinycolor(bg).lighten(15).desaturate(20).toHexString(), // 柔和的中性背景色
+    'neutral-content': tinycolor(fg).darken(20).desaturate(20).toHexString(), // 较暗的文字颜色
+    primary: primary, // 主要强调色
+    secondary: tinycolor(primary).darken(20).toHexString(), // 较暗的次要强调色
+    accent: tinycolor(primary).triad()[1]!.toHexString(), // 三角色强调色
   } as Palette;
 };
 
+// ==================== 内置主题配置 ====================
+
+/** 应用内置主题数组 */
 export const themes = [
   {
     name: 'default',
@@ -160,7 +223,16 @@ export const themes = [
   },
 ] as Theme[];
 
+// ==================== 自定义主题相关函数 ====================
+
+/**
+ * 生成自定义主题的CSS变量
+ * @param palette 调色板配置
+ * @param fallbackIncluded 是否包含后备颜色变量
+ * @returns CSS变量字符串
+ */
 const generateCustomThemeVariables = (palette: Palette, fallbackIncluded = false): string => {
+  // 主要颜色变量（使用OKLCH颜色空间）
   const colors = `
     --b1: ${hexToOklch(palette['base-100'])};
     --b2: ${hexToOklch(palette['base-200'])};
@@ -179,6 +251,7 @@ const generateCustomThemeVariables = (palette: Palette, fallbackIncluded = false
     --n: ${hexToOklch(palette.neutral)};
     --nc: ${hexToOklch(palette['neutral-content'])};
     
+    /* 状态颜色：信息、成功、警告、错误 */
     --in: 69.37% 0.047 231deg;
     --inc: 100% 0 0deg;
     --su: 78.15% 0.12 160deg;
@@ -189,6 +262,7 @@ const generateCustomThemeVariables = (palette: Palette, fallbackIncluded = false
     --erc: 100% 0 0deg;
   `;
 
+  // 后备颜色变量（使用HEX格式）
   const fallbackColors = `
     --fallback-b1: ${palette['base-100']};
     --fallback-b2: ${palette['base-200']};
@@ -207,6 +281,7 @@ const generateCustomThemeVariables = (palette: Palette, fallbackIncluded = false
     --fallback-n: ${palette.neutral};
     --fallback-nc: ${palette['neutral-content']};
 
+    /* 状态颜色后备值 */
     --fallback-in: #ff0000;
     --fallback-inc: #ffffff;
     --fallback-su: #00ff00;
@@ -220,24 +295,36 @@ const generateCustomThemeVariables = (palette: Palette, fallbackIncluded = false
   return colors + (fallbackIncluded ? fallbackColors : '');
 };
 
+/**
+ * 应用自定义主题到页面
+ * @param customTheme 自定义主题对象，可选
+ * @param themeName 内置主题名称，可选
+ * @param fallbackIncluded 是否包含后备颜色变量，默认false
+ * @returns 主题名称对象，包含亮色和暗色主题名称
+ */
 export const applyCustomTheme = (
   customTheme?: CustomTheme,
   themeName?: string,
   fallbackIncluded = false,
 ) => {
+  // 如果既没有自定义主题也没有主题名称，直接返回
   if (!customTheme && !themeName) return;
 
+  // 生成主题名称
   const lightThemeName = customTheme ? `${customTheme.name}-light` : `${themeName}-light`;
   const darkThemeName = customTheme ? `${customTheme.name}-dark` : `${themeName}-dark`;
 
+  // 获取亮色调色板
   const lightPalette = customTheme
     ? generateLightPalette(customTheme.colors.light)
     : (themes.find((t) => t.name === themeName) || themes[0]!).colors.light;
 
+  // 获取暗色调色板
   const darkPalette = customTheme
     ? generateDarkPalette(customTheme.colors.dark)
     : (themes.find((t) => t.name === themeName) || themes[0]!).colors.dark;
 
+  // 生成CSS样式
   const css = `
     [data-theme="${lightThemeName}"] {
       ${generateCustomThemeVariables(lightPalette, fallbackIncluded)}
@@ -253,15 +340,18 @@ export const applyCustomTheme = (
     }
   `;
 
+  // 创建样式元素
   const styleElement = document.createElement('style');
   styleElement.id = `theme-${customTheme ? customTheme.name : themeName}-styles`;
   styleElement.textContent = css;
 
+  // 移除已存在的同名样式
   const existingStyle = document.getElementById(styleElement.id);
   if (existingStyle) {
     existingStyle.remove();
   }
 
+  // 添加新样式到页面头部
   document.head.appendChild(styleElement);
 
   return {
